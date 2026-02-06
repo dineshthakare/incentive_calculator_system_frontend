@@ -1,7 +1,7 @@
 import ApiService from "../services/api.service";
 import { Alert } from "../services/notiflix.service";
 
-function UploadSales() {
+const UploadSales = ({ onUploadSuccess }) => {
   const handleUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -11,13 +11,15 @@ function UploadSales() {
 
     try {
       const res = await ApiService.handleUploadSales(formData);
-      if(res.status === "failure"){
-        Alert.error(res.message);
+      if (res?.status === "failure") {
+        Alert.error(res?.message);
         return;
       }
-      Alert.success(res.message);
+
+      Alert.success(res?.message);
+      if (onUploadSuccess) onUploadSuccess(); // notify parent
     } catch (err) {
-      Alert.error("Sales upload failed");
+      Alert.error(err?.message || "Sales upload failed");
     }
   };
 
@@ -26,11 +28,9 @@ function UploadSales() {
       <h3 className="text-md font-semibold text-gray-800 mb-1">
         Upload Sales CSV
       </h3>
-
       <p className="text-sm text-gray-500 mb-3">
         Upload raw sales transaction data (CSV format)
       </p>
-
       <input
         type="file"
         accept=".csv"
